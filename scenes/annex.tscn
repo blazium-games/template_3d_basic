@@ -1,32 +1,144 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_prototype_bits/Barrel_A.gltf" id="2_barrel"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_prototype_bits/Box_A.gltf" id="3_box"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_city_builder/streetlight.gltf" id="4_post"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_forest/Tree_1_A_Color1.gltf" id="5_tree1"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_forest/Tree_2_A_Color1.gltf" id="6_tree2"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_forest/Rock_1_A_Color1.gltf" id="7_rock"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_forest/Grass_1_A_Color1.gltf" id="8_grass"]
+
+[sub_resource type="ProceduralSkyMaterial" id="S1"]
+sky_top_color = Color(0.2, 0.18, 0.42, 1)
+sky_horizon_color = Color(0.92, 0.62, 0.55, 1)
+ground_bottom_color = Color(0.16, 0.16, 0.24, 1)
+ground_horizon_color = Color(0.92, 0.62, 0.55, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="S2"]
+sky_material = SubResource("S1")
 
 [sub_resource type="Environment" id="R1"]
-background_mode = 1
-ambient_light_source = 2
+background_mode = 2
+sky = SubResource("S2")
+ambient_light_source = 3
 ambient_light_energy = 0.55
-ambient_light_color = Color(0.62, 0.66, 0.72, 1)
+tonemap_mode = 2
+ssao_enabled = true
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.06
+fog_enabled = true
+fog_light_color = Color(0.85, 0.6, 0.58, 1)
+fog_density = 0.008
+fog_sky_affect = 0.0
+
+[sub_resource type="StandardMaterial3D" id="M1"]
+albedo_color = Color(0.5, 0.62, 0.4, 1)
+roughness = 0.9
 
 [sub_resource type="BoxMesh" id="R2"]
+material = SubResource("M1")
 size = Vector3(10, 0.2, 10)
+
 [sub_resource type="BoxShape3D" id="R3"]
 size = Vector3(10, 0.2, 10)
+
+[sub_resource type="StandardMaterial3D" id="M2"]
+albedo_color = Color(0.45, 0.32, 0.22, 1)
+roughness = 1.0
+
 [sub_resource type="BoxMesh" id="R4"]
-size = Vector3(1, 1, 1)
+material = SubResource("M2")
+size = Vector3(9.9, 1.2, 9.9)
+
+[sub_resource type="StandardMaterial3D" id="M4"]
+albedo_color = Color(1, 0.86, 0.55, 1)
+emission_enabled = true
+emission = Color(1, 0.8, 0.45, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="SphereMesh" id="R5"]
+radius = 0.14
+height = 0.28
 
 [node name="Follow" type="Node3D"]
+
 [node name="SunLamp" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-48, 32, 0)
+rotation_degrees = Vector3(-30, 50, 0)
+light_color = Color(1, 0.78, 0.62, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
 [node name="SkyFill" type="WorldEnvironment" parent="."]
 environment = SubResource("R1")
+
 [node name="RigEye" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 8)
+transform = Transform3D(1, 0, 0, 0, 0.906, 0.423, 0, -0.423, 0.906, 0, 4, 8)
 current = true
+fov = 55.0
+
 [node name="Deck" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
 [node name="DeckMesh" type="MeshInstance3D" parent="Deck"]
 mesh = SubResource("R2")
+
 [node name="DeckHit" type="CollisionShape3D" parent="Deck"]
 shape = SubResource("R3")
-[node name="AnnexMark" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="DeckBase" type="MeshInstance3D" parent="Deck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0)
 mesh = SubResource("R4")
+
+[node name="AnnexMark" type="Node3D" parent="."]
+
+[node name="Barrel" parent="AnnexMark" instance=ExtResource("2_barrel")]
+
+[node name="CrateLow" parent="AnnexMark" instance=ExtResource("3_box")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0.9, 0, 0.2)
+
+[node name="CrateTop" parent="AnnexMark" instance=ExtResource("3_box")]
+transform = Transform3D(1.05, 0, 0.6, 0, 1.2, 0, -0.6, 0, 1.05, 0.9, 0.71, 0.2)
+
+[node name="StreetLamp" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -1.6)
+
+[node name="Post" parent="StreetLamp" instance=ExtResource("4_post")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="Bulb" type="MeshInstance3D" parent="StreetLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 2.62, 0)
+mesh = SubResource("R5")
+material_override = SubResource("M4")
+
+[node name="Glow" type="OmniLight3D" parent="StreetLamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 2.3, 0.2)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 3.0
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="TreeLeft" parent="Scenery" instance=ExtResource("5_tree1")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -3.8, 0, -3.6)
+
+[node name="TreeRight" parent="Scenery" instance=ExtResource("6_tree2")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 4, 0, -3.8)
+
+[node name="Rock" parent="Scenery" instance=ExtResource("7_rock")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -3.6, 0, 2.8)
+
+[node name="GrassA" parent="Scenery" instance=ExtResource("8_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 1.6)
+
+[node name="GrassB" parent="Scenery" instance=ExtResource("8_grass")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 0, 2.4)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("1_hud")
+title = "Annex"
+hint = "scenes/annex.tscn: build here next"
+greeting = "Annex reached. The door was open."
